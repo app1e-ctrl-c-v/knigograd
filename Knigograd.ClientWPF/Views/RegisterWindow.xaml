@@ -1,0 +1,75 @@
+﻿<Window x:Class="Knigograd.ClientWPF.Views.RegisterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Knigograd.ClientWPF.Views" xmlns:viewmodels="clr-namespace:Knigograd.ClientWPF.ViewModels" d:DataContext="{d:DesignInstance Type=viewmodels:RegisterViewModel}"
+        mc:Ignorable="d"
+        WindowState="Maximized"
+        Icon="\Styles\icon.jpg"
+        Title="КнигоГрад"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Background="{StaticResource PrimaryColor}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="{StaticResource AccentColor}" Height="100">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="📚 КНИГОГРАД" FontSize="24" FontWeight="Bold" 
+                           Foreground="White" TextAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Register Form -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="40,30,40,20">
+                <TextBlock Text="Регистрация" FontSize="22" FontWeight="SemiBold" 
+                           Foreground="{StaticResource AccentColor}" Margin="0,0,0,20" TextAlignment="Center"/>
+
+                <!-- Username -->
+                <TextBlock Text="Имя пользователя (мин. 3 символа)" Foreground="{StaticResource AccentColor}" FontSize="12" Margin="5,0,0,5"/>
+                <TextBox Style="{StaticResource ModernTextBox}" Margin="0,0,0,15" 
+                         Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" x:Name="UsernameBox" TextChanged="UsernameBox_TextChanged_1"/>
+
+                <!-- Password -->
+                <TextBlock Text="Пароль (мин. 6 символов)" Foreground="{StaticResource AccentColor}" FontSize="12" Margin="5,0,0,5"/>
+                <PasswordBox x:Name="PasswordBox" Style="{StaticResource ModernPasswordBox}" Margin="0,0,0,15" PasswordChanged="PasswordBox_PasswordChanged"/>
+
+                <!-- Confirm Password -->
+                <TextBlock Text="Подтверждение пароля" Foreground="{StaticResource AccentColor}" FontSize="12" Margin="5,0,0,5"/>
+                <PasswordBox x:Name="ConfirmPasswordBox" Style="{StaticResource ModernPasswordBox}" Margin="0,0,0,15" PasswordChanged="ConfirmPasswordBox_PasswordChanged"/>
+
+                <!-- Bio -->
+                <TextBlock Text="О себе (необязательно)" Foreground="{StaticResource AccentColor}" FontSize="12" Margin="5,0,0,5"/>
+                <TextBox Style="{StaticResource ModernTextBox}" Height="80" TextWrapping="Wrap" 
+                         AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                         Text="{Binding Bio, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!-- Error Message -->
+                <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" 
+                           TextAlignment="Center" Margin="0,10,0,0"
+                           Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibility}}"/>
+
+                <!-- Loading Indicator -->
+                <ProgressBar IsIndeterminate="True" Height="4" Margin="0,10,0,0" 
+                             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}"/>
+
+                <!-- Register Button -->
+                <Button Content="ЗАРЕГИСТРИРОВАТЬСЯ" Style="{StaticResource PrimaryButton}" 
+                        Margin="0,20,0,10" Command="{Binding RegisterCommand}"/>
+
+                <!-- Login Link -->
+                <TextBlock TextAlignment="Center" FontSize="12">
+                    <Run Text="Уже есть аккаунт? " Foreground="{StaticResource AccentColor}"/>
+                    <Hyperlink Command="{Binding GoToLoginCommand}" Foreground="{StaticResource SecondaryColor}">
+                        <Run Text="Войти"/>
+                    </Hyperlink>
+                </TextBlock>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

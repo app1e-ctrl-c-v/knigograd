@@ -1,0 +1,153 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:Knigograd.ClientWPF.Helpers" >
+    <SolidColorBrush x:Key="PrimaryColor" Color="#F1E4CC"/>
+    <SolidColorBrush x:Key="SecondaryColor" Color="#798165"/>
+    <SolidColorBrush x:Key="AccentColor" Color="#2C2725"/>
+    <SolidColorBrush x:Key="CardBackground" Color="White"/>
+    <SolidColorBrush x:Key="BorderColor" Color="#E0D5C0"/>
+
+    <!-- Дополнительные цвета -->
+    <SolidColorBrush x:Key="ErrorColor" Color="#E74C3C"/>
+    <SolidColorBrush x:Key="SuccessColor" Color="#27AE60"/>
+    <SolidColorBrush x:Key="WarningColor" Color="#F39C12"/>
+
+    <!-- Кисти для кнопок -->
+    <SolidColorBrush x:Key="ButtonBackground" Color="#2C2725"/>
+    <SolidColorBrush x:Key="ButtonForeground" Color="White"/>
+    <SolidColorBrush x:Key="ButtonHoverBackground" Color="#4A3F3A"/>
+
+    <!-- Кисти для полей ввода -->
+    <SolidColorBrush x:Key="TextBoxBorder" Color="#E0D5C0"/>
+    <SolidColorBrush x:Key="TextBoxFocusBorder" Color="#798165"/>
+
+    <!-- Стиль для главного окна -->
+    <Style TargetType="Window">
+        <Setter Property="Background" Value="{StaticResource PrimaryColor}"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
+    </Style>
+
+    <!-- Стиль для кнопок -->
+    <Style TargetType="Button" x:Key="PrimaryButton">
+        <Setter Property="Background" Value="{StaticResource ButtonBackground}"/>
+        <Setter Property="Foreground" Value="{StaticResource ButtonForeground}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="20,10"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="8"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="{StaticResource ButtonHoverBackground}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter Property="Background" Value="{StaticResource AccentColor}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Стиль для полей ввода -->
+    <Style TargetType="TextBox" x:Key="ModernTextBox">
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="BorderBrush" Value="{StaticResource TextBoxBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="10,0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="8"
+                            Background="{StaticResource CardBackground}">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="10,0"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsFocused" Value="True">
+                            <Setter Property="BorderBrush" Value="{StaticResource TextBoxFocusBorder}"/>
+                            <Setter Property="BorderThickness" Value="2"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Стиль для PasswordBox -->
+    <Style TargetType="PasswordBox" x:Key="ModernPasswordBox">
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="BorderBrush" Value="{StaticResource TextBoxBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="10,0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="PasswordBox">
+                    <Border BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="8"
+                            Background="{StaticResource CardBackground}">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="10,0"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsFocused" Value="True">
+                            <Setter Property="BorderBrush" Value="{StaticResource TextBoxFocusBorder}"/>
+                            <Setter Property="BorderThickness" Value="2"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Стиль для карточек книг -->
+    <Style TargetType="Border" x:Key="BookCard">
+        <Setter Property="Background" Value="{StaticResource CardBackground}"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect BlurRadius="10" Opacity="0.1" ShadowDepth="2"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Стиль для текста ошибки -->
+    <Style TargetType="TextBlock" x:Key="ErrorText">
+        <Setter Property="Foreground" Value="{StaticResource ErrorColor}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Margin" Value="0,5,0,0"/>
+    </Style>
+    <helpers:ImageUrlToBitmapConverter x:Key="ImageUrlToBitmap"/>
+    <helpers:FirstLetterConverter x:Key="FirstLetter"/>
+    <helpers:FileSizeConverter x:Key="FileSizeConverter"/>
+    <!-- Boolean конвертеры -->
+    <helpers:BoolToStringConverter x:Key="BoolToString"/>
+    <helpers:BoolToVisibilityConverter  x:Key="BoolToVisibility"/>
+
+    <!-- String конвертеры -->
+    <helpers:TruncateTextConverter x:Key="TruncateText"/>
+    <helpers:StringToVisibilityConverter x:Key="StringToVisibility"/>
+
+    <!-- Дата конвертеры -->
+    <helpers:RelativeTimeConverter x:Key="RelativeTime"/>
+
+    <!-- Рейтинг конвертеры -->
+    <helpers:RatingToStarsConverter x:Key="RatingToStars"/>
+    <helpers:RatingToColorConverter x:Key="RatingToColor"/>
+
+    <!-- Статус конвертеры -->
+    <helpers:BookStatusConverter x:Key="BookStatus"/>
+    <helpers:UserRoleConverter x:Key="UserRole"/>
+</ResourceDictionary>

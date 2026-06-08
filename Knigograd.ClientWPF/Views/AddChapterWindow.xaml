@@ -1,0 +1,148 @@
+﻿<Window x:Class="Knigograd.ClientWPF.Views.AddChapterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Knigograd.ClientWPF.Views"
+        WindowState="Maximized"
+        Icon="\Styles\icon.jpg"
+        Title="КнигоГрад"
+        WindowStartupLocation="CenterScreen" KeyDown="Window_KeyDown">
+
+    <Window.Resources>
+        <Style x:Key="EditorToolbar" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBackground}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="5"/>
+        </Style>
+
+        <Style x:Key="ToolbarButton" TargetType="Button">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ToolTipService.InitialShowDelay" Value="500"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource BorderColor}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <Border Grid.Row="0" Background="{StaticResource AccentColor}" Padding="20">
+            <TextBlock Text="{Binding WindowTitle}" FontSize="18" FontWeight="Bold" Foreground="White"/>
+        </Border>
+
+        <!-- Панель инструментов редактора -->
+        <Border Grid.Row="1" Style="{StaticResource EditorToolbar}">
+            <WrapPanel>
+                <Button Content="B" Style="{StaticResource ToolbarButton}" ToolTip="Полужирный" Click="Bold_Click"/>
+                <Button Content="I" Style="{StaticResource ToolbarButton}" ToolTip="Курсив" Click="Italic_Click"/>
+                <Button Content="U" Style="{StaticResource ToolbarButton}" ToolTip="Подчеркнутый" Click="Underline_Click"/>
+                <Separator Width="10"/>
+                <Button Content="•" Style="{StaticResource ToolbarButton}" ToolTip="Маркированный список" Click="BulletList_Click"/>
+                <Button Content="1." Style="{StaticResource ToolbarButton}" ToolTip="Нумерованный список" Click="NumberedList_Click"/>
+                <Separator Width="10"/>
+                <Button Content="H1" Style="{StaticResource ToolbarButton}" ToolTip="Заголовок" Click="Heading1_Click"/>
+                <Button Content="H2" Style="{StaticResource ToolbarButton}" ToolTip="Подзаголовок" Click="Heading2_Click"/>
+                <Separator Width="10"/>
+                <Button Content="📝 Тест" Style="{StaticResource ToolbarButton}" ToolTip="Вставить тестовое содержимое" Click="InsertTestContent_Click"/>
+            </WrapPanel>
+        </Border>
+
+        <!-- Форма с редактируемыми полями -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="15">
+            <StackPanel>
+                <!-- Номер главы -->
+                <TextBlock Text="Номер главы" FontWeight="Bold" Foreground="{StaticResource AccentColor}" Margin="0,0,0,5"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" Text="{Binding ChapterNumber}" Style="{StaticResource ModernTextBox}" 
+                             IsEnabled="{Binding IsEditMode, Converter={StaticResource BoolToVisibility}, ConverterParameter=Inverse}"/>
+                    <TextBlock Grid.Column="1" Text="(номер главы изменить нельзя после создания)" 
+                               FontSize="11" Foreground="{StaticResource SecondaryColor}" 
+                               VerticalAlignment="Center" Margin="10,0,0,0"
+                               Visibility="{Binding IsEditMode, Converter={StaticResource BoolToVisibility}}"/>
+                </Grid>
+
+                <!-- Название главы -->
+                <TextBlock Text="Название главы" FontWeight="Bold" Foreground="{StaticResource AccentColor}" 
+                           Margin="0,15,0,5"/>
+                <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" 
+                         Style="{StaticResource ModernTextBox}" Height="40"/>
+
+                <!-- Содержание -->
+                <TextBlock Text="Содержание" FontWeight="Bold" Foreground="{StaticResource AccentColor}" 
+                           Margin="0,15,0,5"/>
+                <Border BorderBrush="{StaticResource BorderColor}" BorderThickness="1" CornerRadius="8"
+                        Background="{StaticResource CardBackground}"
+                        Height="Auto" MinHeight="400">
+                    <Grid>
+                        <RichTextBox x:Name="ContentEditor" 
+                                     FontSize="14" 
+                                     BorderThickness="0"
+                                     SpellCheck.IsEnabled="True"
+                                     VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto"
+                                     Padding="10">
+                            <RichTextBox.Resources>
+                                <Style TargetType="{x:Type Paragraph}">
+                                    <Setter Property="Margin" Value="0,0,0,10"/>
+                                </Style>
+                            </RichTextBox.Resources>
+                            <FlowDocument>
+                                <Paragraph>
+                                    <Run Text="Введите текст главы..."/>
+                                </Paragraph>
+                            </FlowDocument>
+                        </RichTextBox>
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="Подсказка: Вы можете форматировать текст с помощью панели инструментов" 
+                           FontSize="11" Foreground="{StaticResource SecondaryColor}"
+                           Margin="0,10,0,0"/>
+
+                <!-- Ошибки -->
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="#E74C3C" 
+                           TextWrapping="Wrap" Margin="0,15,0,0" FontSize="12"
+                           Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibility}}"/>
+
+                <!-- Индикатор загрузки -->
+                <ProgressBar IsIndeterminate="True" Height="4" Margin="0,15,0,0" 
+                             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Кнопки -->
+        <Border Grid.Row="3" Background="{StaticResource CardBackground}" 
+                BorderBrush="{StaticResource BorderColor}" BorderThickness="0,1,0,0" Padding="15">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Отмена" Command="{Binding CancelCommand}" Width="100" Height="35"
+                        Background="Transparent" BorderBrush="{StaticResource BorderColor}" 
+                        BorderThickness="1" Cursor="Hand" Margin="0,0,10,0"/>
+                <Button Content="Сохранить" Command="{Binding SaveCommand}" Width="100" Height="35"
+                        Background="{StaticResource SecondaryColor}" Foreground="White"
+                        BorderThickness="0" Cursor="Hand"
+                        IsEnabled="{Binding CanSave}"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

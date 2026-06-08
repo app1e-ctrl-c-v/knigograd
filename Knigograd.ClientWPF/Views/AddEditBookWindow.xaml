@@ -1,0 +1,249 @@
+﻿<Window x:Class="Knigograd.ClientWPF.Views.AddEditBookWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Knigograd.ClientWPF.Views"
+        mc:Ignorable="d"
+        WindowState="Maximized"
+        Icon="\Styles\icon.jpg"
+        Title="КнигоГрад"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PrimaryColor}">
+
+    <Window.Resources>
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentColor}"/>
+            <Setter Property="Margin" Value="0,15,0,5"/>
+        </Style>
+
+        <Style x:Key="CheckBoxList" TargetType="ListBox">
+            <Setter Property="Height" Value="120"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="SelectionMode" Value="Multiple"/>
+        </Style>
+
+        <Style x:Key="ChapterItemStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBackground}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <Border Grid.Row="0" Background="{StaticResource AccentColor}" Padding="20">
+            <TextBlock Text="{Binding WindowTitle}" FontSize="18" FontWeight="Bold" Foreground="White"/>
+        </Border>
+
+        <!-- Форма -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20">
+                <!-- Основная информация -->
+                <TextBlock Text="Название книги *" Style="{StaticResource SectionHeader}"/>
+                <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" 
+                         Style="{StaticResource ModernTextBox}" Height="40" x:Name="titleBox"/>
+
+                <TextBlock Text="Аннотация" Style="{StaticResource SectionHeader}"/>
+                <TextBox Text="{Binding Summary}" Style="{StaticResource ModernTextBox}" 
+                         Height="100" TextWrapping="Wrap" AcceptsReturn="True"/>
+
+                <!-- Обложка -->
+                <TextBlock Text="Обложка книги" Style="{StaticResource SectionHeader}"/>
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Width="100" Height="130" 
+                            Background="{StaticResource CardBackground}"
+                            BorderBrush="{StaticResource BorderColor}" 
+                            BorderThickness="1" CornerRadius="8"
+                            Margin="0,0,15,0">
+                        <Image Source="{Binding CoverImagePreview}" 
+                               Stretch="UniformToFill"
+                               Width="98" Height="128">
+                            <Image.Style>
+                                <Style TargetType="Image">
+                                    <Setter Property="Source" Value="{Binding CoverImagePreview}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CoverImagePreview}" Value="{x:Null}">
+                                            <Setter Property="Source" Value="/Styles/placeholder_book.png"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <Button Content="📁 Выбрать обложку" 
+                                Command="{Binding SelectCoverCommand}"
+                                Background="{StaticResource SecondaryColor}" 
+                                Foreground="White"
+                                BorderThickness="0" Padding="15,8"
+                                Cursor="Hand" Margin="0,0,0,10"/>
+                        <Button Content="🗑️ Удалить обложку" 
+                                Command="{Binding RemoveCoverCommand}"
+                                Background="#E74C3C" Foreground="White"
+                                BorderThickness="0" Padding="15,8"
+                                Cursor="Hand"
+                                IsEnabled="{Binding CoverImagePreview, Converter={StaticResource BoolToVisibility}, ConverterParameter=Inverse}"/>
+                        <TextBlock Text="{Binding CoverImageName}" 
+                                   FontSize="11" Foreground="{StaticResource SecondaryColor}"
+                                   TextWrapping="Wrap" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Выпадающие списки -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                        <TextBlock Text="Размер" Style="{StaticResource SectionHeader}"/>
+                        <ComboBox ItemsSource="{Binding Sizes}" 
+                                  DisplayMemberPath="Name"
+                                  SelectedItem="{Binding SelectedSize}"
+                                  Height="35" Margin="0,0,0,10"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                        <TextBlock Text="Статус" Style="{StaticResource SectionHeader}"/>
+                        <ComboBox ItemsSource="{Binding Statuses}" 
+                                  DisplayMemberPath="Name"
+                                  SelectedItem="{Binding SelectedStatus}"
+                                  Height="35" Margin="0,0,0,10"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Возрастной рейтинг" Style="{StaticResource SectionHeader}"/>
+                        <ComboBox ItemsSource="{Binding Ratings}" 
+                                  DisplayMemberPath="Name"
+                                  SelectedItem="{Binding SelectedRating}"
+                                  Height="35" Margin="0,0,0,10"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Жанры -->
+                <TextBlock Text="Жанры" Style="{StaticResource SectionHeader}"/>
+                <ListBox ItemsSource="{Binding Genres}" Style="{StaticResource CheckBoxList}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected}"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Теги -->
+                <TextBlock Text="Теги" Style="{StaticResource SectionHeader}"/>
+                <ListBox ItemsSource="{Binding Tags}" Style="{StaticResource CheckBoxList}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected}"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Франшизы -->
+                <TextBlock Text="Франшизы" Style="{StaticResource SectionHeader}"/>
+                <ListBox ItemsSource="{Binding Fandoms}" Style="{StaticResource CheckBoxList}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected}"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Главы -->
+                <TextBlock Text="Главы" Style="{StaticResource SectionHeader}"/>
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Список глав" FontWeight="SemiBold" Foreground="{StaticResource AccentColor}"/>
+                    <Button Grid.Column="1" Content="➕ Добавить главу" 
+                            Command="{Binding AddChapterCommand}"
+                            Background="{StaticResource SecondaryColor}" Foreground="White"
+                            BorderThickness="0" Padding="10,5" Cursor="Hand" FontSize="11"/>
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding Chapters}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource ChapterItemStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" Text="{Binding ChapterNumber}" 
+                                               FontWeight="Bold" Width="40"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Title}" 
+                                               Margin="10,0,0,0"/>
+                                    <Button Grid.Column="2" Content="✏️" 
+                                            Command="{Binding DataContext.EditChapterCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"
+                                            Background="Transparent" BorderThickness="0"
+                                            Cursor="Hand" Margin="10,0,5,0" FontSize="14"/>
+                                    <Button Grid.Column="3" Content="🗑️" 
+                                            Command="{Binding DataContext.DeleteChapterCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"
+                                            Background="Transparent" BorderThickness="0"
+                                            Cursor="Hand" Foreground="#E74C3C" FontSize="14"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="Нет добавленных глав" FontSize="12" 
+                           Foreground="{StaticResource SecondaryColor}"
+                           Visibility="{Binding HasChapters, Converter={StaticResource BoolToVisibility}, ConverterParameter=Inverse}"/>
+
+                <!-- Ошибки -->
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="#E74C3C" 
+                           TextWrapping="Wrap" Margin="0,15,0,0" FontSize="12"
+                           Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibility}}"/>
+
+                <!-- Прогресс -->
+                <ProgressBar IsIndeterminate="True" Height="4" Margin="0,15,0,0" 
+                             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Кнопки -->
+        <Border Grid.Row="2" Background="{StaticResource CardBackground}" 
+                BorderBrush="{StaticResource BorderColor}" BorderThickness="0,1,0,0" Padding="15">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Отмена" Command="{Binding CancelCommand}" Width="100" Height="35"
+                        Background="Transparent" BorderBrush="{StaticResource BorderColor}" 
+                        BorderThickness="1" Cursor="Hand" Margin="0,0,10,0"/>
+                <Button Content="Сохранить" Command="{Binding SaveCommand}" Width="100" Height="35"
+                        Background="{StaticResource SecondaryColor}" Foreground="White"
+                        BorderThickness="0" Cursor="Hand"
+                        IsEnabled="{Binding CanSave}"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
