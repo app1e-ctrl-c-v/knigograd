@@ -24,8 +24,6 @@ namespace Knigograd.ClientWPF
             base.OnStartup(e);
             var apiService = new ApiService();
             var authService = new AuthService(apiService);
-
-            // Проверяем, авторизован ли пользователь
             if (authService.IsAuthenticated)
             {
                 var mainWindow = new MainWindow(apiService, authService);

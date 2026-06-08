@@ -76,14 +76,10 @@ namespace Knigograd.ClientWPF.ViewModels
                 if (success)
                 {
                     System.Diagnostics.Debug.WriteLine("Вход успешен!");
-
-                    // Показываем главное окно
                     Application.Current.Dispatcher.Invoke(() =>
                     {
                         var mainWindow = new MainWindow(_apiService, _authService);
                         mainWindow.Show();
-
-                        // Уведомляем об успешном входе для закрытия окна логина
                         LoginSuccess?.Invoke();
                     });
                 }
@@ -108,8 +104,6 @@ namespace Knigograd.ClientWPF.ViewModels
         {
             var registerWindow = new RegisterWindow();
             registerWindow.Show();
-
-            // Закрываем окно входа
             Application.Current.Windows[0]?.Close();
         }
     }

@@ -19,23 +19,17 @@ namespace Knigograd.ClientWPF.ViewModels
         private readonly ApiService _apiService;
         private readonly AuthService _authService;
         private User _currentUser;
-
-        // Коллекции
         private ObservableCollection<Book> _draftBooks;
         private ObservableCollection<Book> _publishedBooks;
         private ObservableCollection<Book> _completedBooks;
         private ObservableCollection<Book> _favoriteBooks;
         private ObservableCollection<ReadingHistoryDto> _readingHistory;
-
-        // Состояние
         private bool _isLoading;
         private string _errorMessage;
         private int _selectedTabIndex;
         private bool _isEditing;
         private string _editUsername;
         private string _editBio;
-
-        // Выбранные книги
         private Book _selectedDraftBook;
         private Book _selectedPublishedBook;
         private Book _selectedCompletedBook;
@@ -46,15 +40,11 @@ namespace Knigograd.ClientWPF.ViewModels
             _apiService = apiService;
             _authService = authService;
             _currentUser = authService.CurrentUser;
-
-            // Инициализация коллекций
             DraftBooks = new ObservableCollection<Book>();
             PublishedBooks = new ObservableCollection<Book>();
             CompletedBooks = new ObservableCollection<Book>();
             FavoriteBooks = new ObservableCollection<Book>();
             ReadingHistory = new ObservableCollection<ReadingHistoryDto>();
-
-            // Инициализация команд
             EditBookCommand = new RelayCommand(async param => await EditBook(param), param => CanEditBook(param));
             PublishBookCommand = new RelayCommand(async param => await PublishBook(param), param => CanEditBook(param));
             DeleteBookCommand = new RelayCommand(async param => await DeleteBook(param), param => CanEditBook(param));
@@ -64,12 +54,9 @@ namespace Knigograd.ClientWPF.ViewModels
             SaveProfileCommand = new RelayCommand(async _ => await SaveProfile(), _ => CanSaveProfile);
             CancelEditCommand = new RelayCommand(_ => CancelEditing());
             UploadAvatarCommand = new RelayCommand(async _ => await UploadAvatar());
-
-            // Загрузка данных
             LoadAllData();
         }
 
-        // Команды
         public ICommand EditBookCommand { get; }
         public ICommand PublishBookCommand { get; }
         public ICommand DeleteBookCommand { get; }
@@ -79,8 +66,6 @@ namespace Knigograd.ClientWPF.ViewModels
         public ICommand SaveProfileCommand { get; }
         public ICommand CancelEditCommand { get; }
         public ICommand UploadAvatarCommand { get; }
-
-        // Свойства для выбранных книг
         public Book SelectedDraftBook
         {
             get => _selectedDraftBook;
@@ -105,7 +90,6 @@ namespace Knigograd.ClientWPF.ViewModels
             set => SetProperty(ref _selectedFavoriteBook, value);
         }
 
-        // Коллекции
         public ObservableCollection<Book> DraftBooks
         {
             get => _draftBooks;
@@ -183,22 +167,16 @@ namespace Knigograd.ClientWPF.ViewModels
         }
 
         public bool CanSaveProfile => !IsLoading && !string.IsNullOrWhiteSpace(EditUsername) && EditUsername.Length >= 3;
-
-        // Статистика
         public int DraftCount => DraftBooks?.Count ?? 0;
         public int PublishedCount => PublishedBooks?.Count ?? 0;
         public int CompletedCount => CompletedBooks?.Count ?? 0;
         public int FavoritesCount => FavoriteBooks?.Count ?? 0;
         public int ReadingHistoryCount => ReadingHistory?.Count ?? 0;
-
-        // Методы для проверки прав
         private bool CanEditBook(object parameter)
         {
             var book = parameter as Book;
             return book != null && !IsLoading && (_authService.IsAdmin || book.AuthorId == _authService.CurrentUser?.UserId);
         }
-
-        // Команды
         private async Task EditBook(object parameter)
         {
             var book = parameter as Book;
@@ -274,8 +252,6 @@ namespace Knigograd.ClientWPF.ViewModels
             detailWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
             detailWindow.ShowDialog();
         }
-
-        // Загрузка данных
         private async Task LoadAllData()
         {
             IsLoading = true;

@@ -51,12 +51,8 @@ namespace Knigograd.ClientWPF.ViewModels
                 OnPropertyChanged(nameof(HasGenres));
                 OnPropertyChanged(nameof(HasTags));
                 OnPropertyChanged(nameof(HasFandoms));
-
-                // Проверяем, может ли пользователь редактировать
                 OnPropertyChanged(nameof(CanEditBook));
                 OnPropertyChanged(nameof(CanAddChapter));
-
-                // Загружаем главы при установке книги
                 if (value != null)
                 {
                     _ = LoadChapters();
@@ -99,7 +95,6 @@ namespace Knigograd.ClientWPF.ViewModels
             set => SetProperty(ref _comments, value);
         }
 
-        // Права доступа
         public bool CanInteract => _authService.IsAuthenticated;
         public bool IsAdmin => _authService.IsAdmin;
 
@@ -138,8 +133,6 @@ namespace Knigograd.ClientWPF.ViewModels
         public bool HasGenres => GenresList.Count > 0;
         public bool HasTags => TagsList.Count > 0;
         public bool HasFandoms => FandomsList.Count > 0;
-
-        // Команды
         public ICommand AddChapterCommand { get; }
         public ICommand EditChapterCommand { get; }
         public ICommand DeleteChapterCommand { get; }

@@ -87,8 +87,6 @@ namespace Knigograd.ClientWPF.Models
         public string DisplayRating => Rating?.ToString() ?? "Нет оценки";
         public string DisplayViews => ViewsCount?.ToString("N0") ?? "0";
         public string DisplayDate => PublicationDate?.ToString("dd.MM.yyyy") ?? "Дата неизвестна";
-
-        // Полный URL для обложки
         public string CoverImageFullUrl => !string.IsNullOrEmpty(CoverImageUrl)
             ? $"http://31.129.97.60{CoverImageUrl}"
             : null;

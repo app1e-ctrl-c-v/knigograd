@@ -24,7 +24,7 @@ namespace Knigograd.ClientWPF.Views
         private readonly RegisterViewModel _viewModel;
         public RegisterWindow()
         {
-            InitializeComponent();  // Инициализация сервисов
+            InitializeComponent(); 
             var apiService = new ApiService();
             var authService = new AuthService(apiService);
 
@@ -33,16 +33,12 @@ namespace Knigograd.ClientWPF.Views
             DataContext = _viewModel;
         }
 
-        /// Обработчик события загрузки окна
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // Подписываемся на события изменения пароля
             PasswordBox.PasswordChanged += PasswordBox_PasswordChanged;
             ConfirmPasswordBox.PasswordChanged += ConfirmPasswordBox_PasswordChanged;
         }
 
-        /// Обработчик изменения пароля
-        /// Синхронизирует значение из PasswordBox с ViewModel
         private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
         {
             if (_viewModel != null)
@@ -50,9 +46,6 @@ namespace Knigograd.ClientWPF.Views
                 _viewModel.Password = ((PasswordBox)sender).Password;
             }
         }
-
-        /// Обработчик изменения подтверждения пароля
-        /// Синхронизирует значение из ConfirmPasswordBox с ViewModel
         private void ConfirmPasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
         {
             if (_viewModel != null)
@@ -60,8 +53,6 @@ namespace Knigograd.ClientWPF.Views
                 _viewModel.ConfirmPassword = ((PasswordBox)sender).Password;
             }
         }
-        /// Обработчик закрытия окна
-        /// Отписываемся от событий для предотвращения утечек памяти
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
             PasswordBox.PasswordChanged -= PasswordBox_PasswordChanged;

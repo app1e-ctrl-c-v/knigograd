@@ -172,12 +172,12 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Фандомы -->
+                <!-- Франшизы -->
                 <Border Background="{StaticResource CardBackground}" CornerRadius="10" 
         Padding="15" Margin="0,0,0,15"
         Visibility="{Binding HasFandoms, Converter={StaticResource BoolToVisibility}}">
                     <StackPanel>
-                        <TextBlock Text="Фандомы" FontWeight="Bold" FontSize="16" 
+                        <TextBlock Text="Франшизы" FontWeight="Bold" FontSize="16" 
                    Foreground="{StaticResource AccentColor}" Margin="0,0,0,10"/>
 
                         <ItemsControl ItemsSource="{Binding FandomsList}">

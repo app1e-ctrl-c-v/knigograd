@@ -22,29 +22,21 @@ namespace Knigograd.ClientWPF.ViewModels
         private readonly ApiService _apiService;
         private readonly AuthService _authService;
         private readonly int? _editingBookId;
-
-        // Основные поля
         private string _title;
         private string _summary;
         private ReferenceItem _selectedRating;
         private ReferenceItem _selectedSize;
         private ReferenceItem _selectedStatus;
-
-        // Обложка
         private byte[] _coverImageData;
         private string _coverImageName;
         private BitmapImage _coverImagePreview;
         private string _currentCoverUrl;
-
-        // Справочные данные
         private ObservableCollection<ReferenceItem> _genres;
         private ObservableCollection<ReferenceItem> _tags;
         private ObservableCollection<ReferenceItem> _fandoms;
         private ObservableCollection<ReferenceItem> _sizes;
         private ObservableCollection<ReferenceItem> _statuses;
         private ObservableCollection<ReferenceItem> _ratings;
-
-        // Главы
         private ObservableCollection<ChapterModel> _chapters;
         private ChapterModel _selectedChapter;
 
@@ -56,8 +48,6 @@ namespace Knigograd.ClientWPF.ViewModels
             _apiService = apiService;
             _authService = authService;
             _editingBookId = bookId;
-
-            // Инициализация коллекций
             Genres = new ObservableCollection<ReferenceItem>();
             Tags = new ObservableCollection<ReferenceItem>();
             Fandoms = new ObservableCollection<ReferenceItem>();
@@ -65,8 +55,6 @@ namespace Knigograd.ClientWPF.ViewModels
             Statuses = new ObservableCollection<ReferenceItem>();
             Ratings = new ObservableCollection<ReferenceItem>();
             Chapters = new ObservableCollection<ChapterModel>();
-
-            // Команды
             SaveCommand = new RelayCommand(async _ => await Save(), _ => CanSave);
             CancelCommand = new RelayCommand(_ => Cancel());
             SelectCoverCommand = new RelayCommand(async _ => await SelectCover());
@@ -74,8 +62,6 @@ namespace Knigograd.ClientWPF.ViewModels
             AddChapterCommand = new RelayCommand(async _ => await AddChapter(), _ => _editingBookId.HasValue);
             EditChapterCommand = new RelayCommand(async param => await EditChapter(param));
             DeleteChapterCommand = new RelayCommand(async param => await DeleteChapter(param));
-
-            // Загрузка данных
             LoadData();
         }
 

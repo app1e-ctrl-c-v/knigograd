@@ -129,25 +129,17 @@
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="Margin" Value="0,5,0,0"/>
     </Style>
+    <!-- Конвертеры -->
     <helpers:ImageUrlToBitmapConverter x:Key="ImageUrlToBitmap"/>
     <helpers:FirstLetterConverter x:Key="FirstLetter"/>
     <helpers:FileSizeConverter x:Key="FileSizeConverter"/>
-    <!-- Boolean конвертеры -->
     <helpers:BoolToStringConverter x:Key="BoolToString"/>
     <helpers:BoolToVisibilityConverter  x:Key="BoolToVisibility"/>
-
-    <!-- String конвертеры -->
     <helpers:TruncateTextConverter x:Key="TruncateText"/>
     <helpers:StringToVisibilityConverter x:Key="StringToVisibility"/>
-
-    <!-- Дата конвертеры -->
     <helpers:RelativeTimeConverter x:Key="RelativeTime"/>
-
-    <!-- Рейтинг конвертеры -->
     <helpers:RatingToStarsConverter x:Key="RatingToStars"/>
     <helpers:RatingToColorConverter x:Key="RatingToColor"/>
-
-    <!-- Статус конвертеры -->
     <helpers:BookStatusConverter x:Key="BookStatus"/>
     <helpers:UserRoleConverter x:Key="UserRole"/>
 </ResourceDictionary>
