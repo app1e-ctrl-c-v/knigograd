@@ -82,9 +82,40 @@ namespace Knigograd.ClientWPF.Services
 
         public Task<Book> GetBook(int bookId) =>
     SendRequestAsync<Book>(HttpMethod.Get, $"/api/books/{bookId}?includeDetails=true");
-        public Task<Book> CreateBook(CreateBookDto bookDto) =>
-            SendRequestAsync<Book>(HttpMethod.Post, "/api/books", bookDto);
-
+        public async Task<Book> CreateBook(CreateBookDto bookDto)
+        {
+            try
+            {
+                var response = await SendRequestAsync<dynamic>(HttpMethod.Post, "/api/books", bookDto);
+                return new Book
+                {
+                    BookId = response.bookId,
+                    Title = response.title,
+                    AuthorId = response.authorId,
+                    AuthorName = response.authorName ?? "",
+                    Summary = response.summary ?? "",
+                    Rating = response.rating != null ? (int?)response.rating : null,
+                    Size = response.size != null ? (int?)response.size : null,
+                    Status = response.status != null ? (int?)response.status : null,
+                    ViewsCount = response.viewsCount != null ? (long?)response.viewsCount : 0,
+                    PublicationDate = response.publicationDate != null ? DateTime.Parse(response.publicationDate.ToString()) : (DateTime?)null,
+                    Genres = response.genres != null ? ((Newtonsoft.Json.Linq.JArray)response.genres).ToObject<List<string>>() : new List<string>(),
+                    Tags = response.tags != null ? ((Newtonsoft.Json.Linq.JArray)response.tags).ToObject<List<string>>() : new List<string>(),
+                    Fandoms = response.fandoms != null ? ((Newtonsoft.Json.Linq.JArray)response.fandoms).ToObject<List<string>>() : new List<string>(),
+                    ChaptersCount = response.chaptersCount != null ? (int)response.chaptersCount : 0,
+                    LikesCount = response.likesCount != null ? (int)response.likesCount : 0,
+                    FavoritesCount = response.favoritesCount != null ? (int)response.favoritesCount : 0,
+                    CoverImageUrl = response.coverImageUrl?.ToString(),
+                    CoverImageId = response.coverImageId != null ? (int?)response.coverImageId : null,
+                    IsLikedByCurrentUser = response.isLikedByCurrentUser != null && (bool)response.isLikedByCurrentUser,
+                    IsFavoritedByCurrentUser = response.isFavoritedByCurrentUser != null && (bool)response.isFavoritedByCurrentUser
+                };
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Ошибка создания книги: {ex.Message}");
+            }
+        }
         public Task UpdateBook(int bookId, UpdateBookDto bookDto) =>
             SendRequestAsync<object>(HttpMethod.Put, $"/api/books/{bookId}", bookDto);
 
@@ -122,9 +153,18 @@ namespace Knigograd.ClientWPF.Services
         public Task<List<LikeDto>> GetBookFavorite(int bookId) =>
    SendRequestAsync<List<LikeDto>>(HttpMethod.Get, $"/api/favorate/book/{bookId}");
         public Task<PagedResult<Book>> GetUserBooks(int userId, int status) =>
-            SendRequestAsync<PagedResult<Book>>(HttpMethod.Get, $"/api/books/?status={status}&AuthorId={userId}");
+            SendRequestAsync<PagedResult<Book>>(HttpMethod.Get, $"/api/books/author/{userId}?status={status}");
+        public async Task<List<Book>> GetBooksByAuthor(int authorId, int? status = null)
+        {
+            var url = $"/api/books/author/{authorId}";
+            if (status.HasValue)
+            {
+                url += $"?status={status.Value}";
+            }
+            return await SendRequestAsync<List<Book>>(HttpMethod.Get, url);
+        }
         public Task UpdateBookStatus(int bookId, int status) =>
-            SendRequestAsync<object>(HttpMethod.Post, $"/api/books/{bookId}/status", new { status });
+            SendRequestAsync<object>(HttpMethod.Post, $"/api/books/{bookId}/status", status);
         public Task UpdateUserProfile(int userId, UpdateUserDto updateDto) =>
             SendRequestAsync<object>(HttpMethod.Put, $"/api/users/{userId}", updateDto);
         public Task<List<ReadingHistoryDto>> GetReadingHistory(int userId) =>
@@ -399,14 +439,31 @@ namespace Knigograd.ClientWPF.Services
 
     public class CreateBookDto
     {
+        [JsonProperty("title")]
         public string Title { get; set; }
+
+        [JsonProperty("authorId")]
         public int AuthorId { get; set; }
+
+        [JsonProperty("summary")]
         public string Summary { get; set; }
+
+        [JsonProperty("rating")]
         public int? Rating { get; set; }
+
+        [JsonProperty("size")]
         public int? Size { get; set; }
+
+        [JsonProperty("status")]
         public int? Status { get; set; }
+
+        [JsonProperty("genreIds")]  
         public List<int> GenreIds { get; set; }
+
+        [JsonProperty("tagIds")] 
         public List<int> TagIds { get; set; }
+
+        [JsonProperty("fandomIds")]  
         public List<int> FandomIds { get; set; }
     }
 

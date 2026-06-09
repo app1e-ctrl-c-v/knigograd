@@ -96,25 +96,55 @@ namespace Knigograd.ClientWPF.Services
 
         private void SaveAuth()
         {
-            Properties.Settings.Default.Token = _token;
-            Properties.Settings.Default.UserId = _currentUser?.UserId ?? 0;
-            Properties.Settings.Default.Username = _currentUser?.Username ?? "";
-            Properties.Settings.Default.Save();
+            try
+            {
+                var cleanToken = _token?.Replace("\0", "");
+                Properties.Settings.Default.Token = cleanToken ?? "";
+                Properties.Settings.Default.UserId = _currentUser?.UserId ?? 0;
+                Properties.Settings.Default.Username = _currentUser?.Username ?? "";
+                Properties.Settings.Default.Save();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"SaveAuth error: {ex.Message}");
+            }
+
         }
 
         private void LoadSavedAuth()
         {
-            _token = Properties.Settings.Default.Token;
-            if (!string.IsNullOrEmpty(_token))
+            try
             {
-                _apiService.SetAuthToken(_token);
-                _currentUser = new User
+                if (!Properties.Settings.Default.IsInitialized())
                 {
-                    UserId = Properties.Settings.Default.UserId,
-                    Username = Properties.Settings.Default.Username,
-                    RoleName = Properties.Settings.Default.RoleName
-                };
-                OnAuthStateChanged?.Invoke();
+                    ClearSavedAuth();
+                    return;
+                }
+
+                _token = Properties.Settings.Default.Token;
+                if (!string.IsNullOrEmpty(_token) && (_token.Contains('\0') || _token.Contains('\u001f')))
+                {
+                    ClearSavedAuth();
+                    _token = null;
+                    return;
+                }
+
+                if (!string.IsNullOrEmpty(_token))
+                {
+                    _apiService.SetAuthToken(_token);
+                    _currentUser = new User
+                    {
+                        UserId = Properties.Settings.Default.UserId,
+                        Username = Properties.Settings.Default.Username ?? "",
+                        RoleName = Properties.Settings.Default.RoleName ?? ""
+                    };
+                    OnAuthStateChanged?.Invoke();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"LoadSavedAuth error: {ex.Message}");
+                ClearSavedAuth();
             }
         }
 

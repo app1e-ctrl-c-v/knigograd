@@ -367,6 +367,7 @@ namespace Knigograd.ClientWPF.ViewModels
 
         private async Task Save()
         {
+
             IsLoading = true;
             ErrorMessage = null;
             try
@@ -385,6 +386,10 @@ namespace Knigograd.ClientWPF.ViewModels
                         TagIds = Tags.Where(t => t.IsSelected).Select(t => t.Id).ToList(),
                         FandomIds = Fandoms.Where(f => f.IsSelected).Select(f => f.Id).ToList()
                     };
+                    System.Diagnostics.Debug.WriteLine($"Sending update: GenreIds={string.Join(",", updateDto.GenreIds)}");
+                    System.Diagnostics.Debug.WriteLine($"Sending update: TagIds={string.Join(",", updateDto.TagIds)}");
+                    System.Diagnostics.Debug.WriteLine($"Sending update: FandomIds={string.Join(",", updateDto.FandomIds)}");
+
                     await _apiService.UpdateBook(_editingBookId.Value, updateDto);
                     bookId = _editingBookId.Value;
                     MessageBox.Show("Книга успешно обновлена!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -403,17 +408,24 @@ namespace Knigograd.ClientWPF.ViewModels
                         TagIds = Tags.Where(t => t.IsSelected).Select(t => t.Id).ToList(),
                         FandomIds = Fandoms.Where(f => f.IsSelected).Select(f => f.Id).ToList()
                     };
+                    System.Diagnostics.Debug.WriteLine($"Sending create: GenreIds={string.Join(",", createDto.GenreIds)}");
+                    System.Diagnostics.Debug.WriteLine($"Sending create: TagIds={string.Join(",", createDto.TagIds)}");
+                    System.Diagnostics.Debug.WriteLine($"Sending create: FandomIds={string.Join(",", createDto.FandomIds)}");
+
                     var newBook = await _apiService.CreateBook(createDto);
                     bookId = newBook.BookId;
                     MessageBox.Show("Книга успешно добавлена!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
+
                 if (_coverImageData != null)
                     await _apiService.UploadBookCover(bookId, _coverImageData, $"cover_{bookId}.jpg");
+
                 Cancel(true);
             }
             catch (Exception ex)
             {
                 ErrorMessage = $"Ошибка сохранения: {ex.Message}";
+                System.Diagnostics.Debug.WriteLine($"Save error: {ex.Message}");
             }
             finally
             {

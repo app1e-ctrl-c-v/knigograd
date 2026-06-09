@@ -75,7 +75,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <TextBox Grid.Column="0" Text="{Binding ChapterNumber}" Style="{StaticResource ModernTextBox}" 
-                             IsEnabled="{Binding IsEditMode, Converter={StaticResource BoolToVisibility}, ConverterParameter=Inverse}"/>
+                             IsEnabled="{Binding IsEditMode, Converter={StaticResource BoolToVisibility}, ConverterParameter=Inverse}" TextChanged="TextBox_TextChanged" x:Name="NumberBox"/>
                     <TextBlock Grid.Column="1" Text="(номер главы изменить нельзя после создания)" 
                                FontSize="11" Foreground="{StaticResource SecondaryColor}" 
                                VerticalAlignment="Center" Margin="10,0,0,0"
@@ -86,7 +86,7 @@
                 <TextBlock Text="Название главы" FontWeight="Bold" Foreground="{StaticResource AccentColor}" 
                            Margin="0,15,0,5"/>
                 <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" 
-                         Style="{StaticResource ModernTextBox}" Height="40"/>
+                         Style="{StaticResource ModernTextBox}" Height="40" TextChanged="TextBox_TextChanged_1" x:Name="TitleBox"/>
 
                 <!-- Содержание -->
                 <TextBlock Text="Содержание" FontWeight="Bold" Foreground="{StaticResource AccentColor}" 
@@ -101,7 +101,7 @@
                                      SpellCheck.IsEnabled="True"
                                      VerticalScrollBarVisibility="Auto"
                                      HorizontalScrollBarVisibility="Auto"
-                                     Padding="10">
+                                     Padding="10" TextChanged="ContentEditor_TextChanged">
                             <RichTextBox.Resources>
                                 <Style TargetType="{x:Type Paragraph}">
                                     <Setter Property="Margin" Value="0,0,0,10"/>

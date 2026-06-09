@@ -9,6 +9,7 @@ using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using Knigograd.ClientWPF.Properties;
 
 namespace Knigograd.ClientWPF
 {
@@ -24,6 +25,7 @@ namespace Knigograd.ClientWPF
             base.OnStartup(e);
             var apiService = new ApiService();
             var authService = new AuthService(apiService);
+
             if (authService.IsAuthenticated)
             {
                 var mainWindow = new MainWindow(apiService, authService);

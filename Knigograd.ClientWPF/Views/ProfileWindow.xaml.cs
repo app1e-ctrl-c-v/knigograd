@@ -38,6 +38,7 @@ namespace Knigograd.ClientWPF.Views
             var book = border?.Tag as Book;
             if (book != null)
             {
+                System.Diagnostics.Debug.WriteLine($"Book clicked: {book.Title}, AuthorId: {book.AuthorId}");
                 var parentTab = FindParentTabItem(border);
                 if (parentTab != null)
                 {

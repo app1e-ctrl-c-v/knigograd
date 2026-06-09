@@ -29,6 +29,7 @@ namespace Knigograd.ClientWPF.Views
             _viewModel = new AddChapterViewModel(apiService, authService, bookId, bookTitle, chapterId);
             DataContext = _viewModel;
             Owner = Application.Current.MainWindow;
+            ContentEditor.TextChanged += ContentEditor_TextChanged;
             Loaded += async (s, e) => await LoadChapterContent();
         }
 
@@ -98,21 +99,39 @@ namespace Knigograd.ClientWPF.Views
 
         private void InsertTestContent_Click(object sender, RoutedEventArgs e)
         {
-            var testContent = @"Глава 1: Начало пути
-
-В далеком королевстве, где горы касались облаков, а реки были полны волшебства, жил молодой писатель по имени Александр.
-
-Он мечтал создать книгу, которая изменит мир. Каждый день он садился за стол и писал, слово за словом, страницу за страницей.
-
-«Твоя книга изменит судьбы многих людей», — сказал ему старый мудрец.
-
-И Александр продолжил писать, вкладывая душу в каждую строчку.
-
-Спустя годы его книга стала бестселлером, а имя Александра узнал весь мир.
-
-Но самое главное — он вдохновил тысячи других авторов следовать своей мечте.
-
-Конец первой главы.";
+            var testContent = @"У лукоморья дуб зелёный;
+Златая цепь на дубе том:
+И днём и ночью кот учёный
+Всё ходит по цепи кругом;
+Идёт направо — песнь заводит,
+Налево — сказку говорит.
+Там чудеса: там леший бродит,
+Русалка на ветвях сидит;
+Там на неведомых дорожках
+Следы невиданных зверей;
+Избушка там на курьих ножках
+Стоит без окон, без дверей;
+Там лес и дол видений полны;
+Там о заре прихлынут волны
+На брег песчаный и пустой,
+И тридцать витязей прекрасных
+Чредой из вод выходят ясных,
+И с ними дядька их морской;
+Там королевич мимоходом
+Пленяет грозного царя;
+Там в облаках перед народом
+Через леса, через моря
+Колдун несёт богатыря;
+В темнице там царевна тужит,
+А бурый волк ей верно служит;
+Там ступа с Бабою Ягой
+Идёт, бредёт сама собой,
+Там царь Кащей над златом чахнет;
+Там русский дух… там Русью пахнет!
+И там я был, и мёд я пил;
+У моря видел дуб зелёный;
+Под ним сидел, и кот учёный
+Свои мне сказки говорил.";
             LoadContentToEditor(testContent);
             _viewModel.Content = testContent;
         }
@@ -201,5 +220,28 @@ namespace Knigograd.ClientWPF.Views
             }
         }
 
+        private void TextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_viewModel != null)
+            {
+                _viewModel.ChapterNumber = int.Parse(NumberBox.Text);
+            }
+        }
+
+        private void TextBox_TextChanged_1(object sender, TextChangedEventArgs e)
+        {
+            if (_viewModel != null)
+            {
+                _viewModel.Title = TitleBox.Text;
+            }
+        }
+
+        private void ContentEditor_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_viewModel != null)
+            {
+                _viewModel.Content = GetContentFromEditor();
+            }
+        }
     }
 }

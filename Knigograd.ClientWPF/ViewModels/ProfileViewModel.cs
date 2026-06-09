@@ -55,6 +55,8 @@ namespace Knigograd.ClientWPF.ViewModels
             CancelEditCommand = new RelayCommand(_ => CancelEditing());
             UploadAvatarCommand = new RelayCommand(async _ => await UploadAvatar());
             LoadAllData();
+
+            System.Diagnostics.Debug.WriteLine($"ProfileViewModel: CurrentUser ID = {_currentUser?.UserId}, Name = {_currentUser?.Username}");
         }
 
         public ICommand EditBookCommand { get; }
@@ -199,10 +201,15 @@ namespace Knigograd.ClientWPF.ViewModels
 
             if (MessageBox.Show($"Опубликовать книгу \"{book.Title}\"?", "Подтверждение",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-
+            System.Diagnostics.Debug.WriteLine("=== НАЧАЛО ПУБЛИКАЦИИ КНИГИ ===");
+            System.Diagnostics.Debug.WriteLine($"bookId: {book.BookId}");
             IsLoading = true;
             try
             {
+                System.Diagnostics.Debug.WriteLine("=== ОТПРАВКА CREATE ЗАПРОСА ===");
+                System.Diagnostics.Debug.WriteLine($"Endpoint: /api/books/id/status");
+                System.Diagnostics.Debug.WriteLine($"BookId: {book.BookId}");
+                System.Diagnostics.Debug.WriteLine($"status: 2");
                 await _apiService.UpdateBookStatus(book.BookId, 2);
                 await LoadUserBooks();
                 MessageBox.Show("Книга опубликована!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -267,6 +274,9 @@ namespace Knigograd.ClientWPF.ViewModels
                     LoadReadingHistory()
                 );
 
+                OnPropertyChanged(nameof(DraftBooks));
+                OnPropertyChanged(nameof(PublishedBooks));
+                OnPropertyChanged(nameof(CompletedBooks));
                 OnPropertyChanged(nameof(DraftCount));
                 OnPropertyChanged(nameof(PublishedCount));
                 OnPropertyChanged(nameof(CompletedCount));
@@ -324,21 +334,29 @@ namespace Knigograd.ClientWPF.ViewModels
         {
             try
             {
-                var drafts = await _apiService.GetUserBooks(_currentUser.UserId, 1);
                 DraftBooks.Clear();
-                foreach (var book in drafts?.Items ?? new List<Book>())
-                    DraftBooks.Add(book);
-
-                var published = await _apiService.GetUserBooks(_currentUser.UserId, 2);
                 PublishedBooks.Clear();
-                foreach (var book in published?.Items ?? new List<Book>())
-                    PublishedBooks.Add(book);
-
-                var completed = await _apiService.GetUserBooks(_currentUser.UserId, 3);
                 CompletedBooks.Clear();
-                foreach (var book in completed?.Items ?? new List<Book>())
+                var drafts = await _apiService.GetBooksByAuthor(_currentUser.UserId, 4);
+                System.Diagnostics.Debug.WriteLine($"AuthorId: {_currentUser.UserId}");
+                foreach (var book in drafts ?? new List<Book>())
+                {
+                    System.Diagnostics.Debug.WriteLine($"Book clicked: {book.Title}, AuthorId: {book.AuthorId}");
+                    DraftBooks.Add(book);
+                }
+                var published = await _apiService.GetBooksByAuthor(_currentUser.UserId, 2);
+                foreach (var book in published ?? new List<Book>())
+                {
+                    PublishedBooks.Add(book);
+                }
+                var completed = await _apiService.GetBooksByAuthor(_currentUser.UserId, 3);
+                foreach (var book in completed ?? new List<Book>())
+                {
                     CompletedBooks.Add(book);
-
+                }
+                OnPropertyChanged(nameof(DraftBooks));
+                OnPropertyChanged(nameof(PublishedBooks));
+                OnPropertyChanged(nameof(CompletedBooks));
                 OnPropertyChanged(nameof(DraftCount));
                 OnPropertyChanged(nameof(PublishedCount));
                 OnPropertyChanged(nameof(CompletedCount));

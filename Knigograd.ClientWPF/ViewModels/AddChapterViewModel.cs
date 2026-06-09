@@ -80,7 +80,7 @@ namespace Knigograd.ClientWPF.ViewModels
         }
         public bool CanSave => !IsLoading &&
                                ChapterNumber > 0 &&
-                               !string.IsNullOrWhiteSpace(Title) &&
+                               !string.IsNullOrWhiteSpace(Title) ||
                                !string.IsNullOrWhiteSpace(Content);
 
         public ICommand SaveCommand { get; }
@@ -131,6 +131,14 @@ namespace Knigograd.ClientWPF.ViewModels
 
             try
             {
+                System.Diagnostics.Debug.WriteLine("=== НАЧАЛО СОХРАНЕНИЯ ГЛАВЫ ===");
+                System.Diagnostics.Debug.WriteLine($"IsEditMode: {IsEditMode}");
+                System.Diagnostics.Debug.WriteLine($"ChapterId: {_chapterId}");
+                System.Diagnostics.Debug.WriteLine($"BookId: {_bookId}");
+                System.Diagnostics.Debug.WriteLine($"ChapterNumber: {ChapterNumber}");
+                System.Diagnostics.Debug.WriteLine($"Title: {Title}");
+                System.Diagnostics.Debug.WriteLine($"Content length: {Content?.Length ?? 0}");
+                System.Diagnostics.Debug.WriteLine($"Content preview: {Content?.Substring(0, Math.Min(200, Content?.Length ?? 0))}...");
                 if (IsEditMode)
                 {
                     var updateDto = new UpdateChapterDto
@@ -138,6 +146,10 @@ namespace Knigograd.ClientWPF.ViewModels
                         Title = Title,
                         Content = Content
                     };
+                    System.Diagnostics.Debug.WriteLine("=== ОТПРАВКА UPDATE ЗАПРОСА ===");
+                    System.Diagnostics.Debug.WriteLine($"Endpoint: /api/chapters/{_chapterId}");
+                    System.Diagnostics.Debug.WriteLine($"Title: {updateDto.Title}");
+                    System.Diagnostics.Debug.WriteLine($"Content length: {updateDto.Content?.Length ?? 0}");
                     await _apiService.UpdateChapter(_chapterId.Value, updateDto);
                     MessageBox.Show("Глава успешно обновлена!", "Успех",
                         MessageBoxButton.OK, MessageBoxImage.Information);
@@ -150,7 +162,14 @@ namespace Knigograd.ClientWPF.ViewModels
                         ChapterNumber = ChapterNumber,
                         Title = Title,
                         Content = Content
+
                     };
+                    System.Diagnostics.Debug.WriteLine("=== ОТПРАВКА CREATE ЗАПРОСА ===");
+                    System.Diagnostics.Debug.WriteLine($"Endpoint: /api/chapters");
+                    System.Diagnostics.Debug.WriteLine($"BookId: {createDto.BookId}");
+                    System.Diagnostics.Debug.WriteLine($"ChapterNumber: {createDto.ChapterNumber}");
+                    System.Diagnostics.Debug.WriteLine($"Title: {createDto.Title}");
+                    System.Diagnostics.Debug.WriteLine($"Content length: {createDto.Content?.Length ?? 0}");
                     await _apiService.CreateChapter(createDto);
                     MessageBox.Show("Глава успешно добавлена!", "Успех",
                         MessageBoxButton.OK, MessageBoxImage.Information);
@@ -161,6 +180,14 @@ namespace Knigograd.ClientWPF.ViewModels
             catch (Exception ex)
             {
                 ErrorMessage = $"Ошибка сохранения: {ex.Message}";
+                System.Diagnostics.Debug.WriteLine($"Exception Type: {ex.GetType().Name}");
+                System.Diagnostics.Debug.WriteLine($"Message: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"StackTrace: {ex.StackTrace}");
+
+                if (ex.InnerException != null)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Inner Exception: {ex.InnerException.Message}");
+                }
             }
             finally
             {

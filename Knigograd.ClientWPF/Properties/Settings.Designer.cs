@@ -8,6 +8,8 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
+using System;
+
 namespace Knigograd.ClientWPF.Properties {
     
     
@@ -68,6 +70,33 @@ namespace Knigograd.ClientWPF.Properties {
             }
             set {
                 this["RoleName"] = value;
+            }
+        }
+
+        public bool IsInitialized()
+        {
+            try
+            {
+                var test = this.Token;
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+        public void ResetAll()
+        {
+            try
+            {
+                this.Token = "";
+                this.UserId = 0;
+                this.Username = "";
+                this.RoleName = "";
+                this.Save();
+            }
+            catch
+            {
             }
         }
     }
